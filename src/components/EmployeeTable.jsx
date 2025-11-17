@@ -1,3 +1,54 @@
+// In the provided implementation, there is no need to manually set a currentEmployees state variable every time you click "Next" or "Previous". Instead, the displayed employees are calculated dynamically based on the current page number.
+
+// Why setCurrentEmployees Is Not Needed
+// The code keeps all employees in a single array (employees) via state.
+
+// It keeps only the current page number (currentPage) via state.
+
+// When "Next" or "Previous" is clicked, it updates only the page (using setCurrentPage).
+
+// The displayed rows (currentEmployees) are always freshly sliced from the main array according to the page, using:
+
+// js
+// const startIndex = (currentPage - 1) * rowsPerPage;
+// const endIndex = startIndex + rowsPerPage;
+// const currentEmployees = employees.slice(startIndex, endIndex);
+// When you change the page, the component re-runs and currentEmployees recalculates automatically for the new page, showing the correct employee list.
+
+// Why This Is Better
+// Less state to manage: Only the actual needed data stays in state; derived data is computed every render.​
+
+// Avoids bugs: No risk of stale data if both main employee list and page change at once.
+
+// Declarative React approach: React's best practices recommend computing display data as needed, rather than holding redundant state for slices.
+
+// What Would Happen If You Used setCurrentEmployees
+// You'd need to track two states and ensure both are always kept in sync (main data and slice).
+
+// Data might sometimes get out of date if you forget to recalculate the slice after every relevant change.
+
+// No, the fetch API call does not get called again when the page changes and the component re-renders in the provided code.​
+
+// How It Works
+// In React, the useEffect hook is used to perform side effects like data fetching.
+
+// In the sample code, the fetch is inside a useEffect with an empty dependency array [].
+
+// This means the fetch is executed only once, on the initial mount of the component—not on every re-render.
+
+// Why Page Changes Don’t Trigger Fetch
+// Changing the page number (setCurrentPage) triggers a re-render, but does not re-run the fetch because the dependencies for useEffect have not changed.
+
+// useEffect(() => { ... }, []) will only run again if the component unmounts and mounts again, or if its dependency array changes (which is empty here).
+
+// Best Practice
+// Always use the empty dependency array when you want to fetch data only once upon initial load.​
+
+// Triggering fetch on every render (e.g., without a dependency array) can lead to excessive and unnecessary API calls and poor performance.​
+
+// Summary:
+// The fetch call runs only once when the component mounts, even if the page changes and the component re-renders. The re-render only updates which employees are displayed, using data already loaded in state.
+
 import React, { useState, useEffect } from 'react';
 
 function EmployeeTable() {
